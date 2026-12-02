@@ -6,7 +6,12 @@ firebase_admin.initialize_app(credentials.Certificate(json.loads(os.environ['FIR
 db = firestore.client()
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 16384
-
+@app.after_request
+def add_cors_headers(response):
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+    return response
 def uid():
     try: return auth.verify_id_token(request.headers.get('Authorization','').removeprefix('Bearer '), check_revoked=True)['uid']
     except Exception: abort(401)
